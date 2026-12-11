@@ -1,131 +1,62 @@
-const pokemonInput = document.getElementById("pokemonInput");
-const searchButton = document.getElementById("searchButton");
-const pokemonCard = document.getElementById("pokemonCard");
-const message = document.getElementById("message");
+  const form = document.querySelector('#busca');
+  const input = document.querySelector('#nome');
+  const botao = form.querySelector('button');
+  const status = document.querySelector('#status');
+  const resultado = document.querySelector('#resultado');
 
-// Busca os dados do Pokémon na PokeAPI.
-async function buscarPokemon() {
-    const nomePokemon = pokemonInput.value.trim().toLowerCase();
+  const nomesStats = {
+    hp: 'HP', attack: 'Ataque', defense: 'Defesa',
+    'special-attack': 'Ataque especial', 'special-defense': 'Defesa especial', speed: 'Velocidade'
+  };
 
-    if (!nomePokemon) {
-        message.textContent = "Digite o nome ou número de um Pokémon!";
-        pokemonCard.classList.add("hidden");
-        return;
-    }
+  async function buscarPokemon(nome) {
+    const url = `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(nome)}`;
+    const resposta = await fetch(url);
 
-    message.textContent = "Pesquisando Pokémon...";
-    pokemonCard.classList.add("hidden");
-    searchButton.disabled = true;
+    // O fetch não lança erro em 404, então é preciso checar o status
+    if (resposta.status === 404) throw new Error('Pokémon não encontrado. Confira o nome.');
+    if (!resposta.ok) throw new Error(`Erro na API (${resposta.status}). Tente novamente.`);
+
+    return resposta.json();
+  }
+
+  function mostrarPokemon(p) {
+    const imagem = p.sprites.other['official-artwork'].front_default || p.sprites.front_default;
+    const tipos = p.types.map(t => t.type.name).join(', ');
+    const habilidades = p.abilities.map(a => a.ability.name).join(', ');
+    const stats = p.stats.map(s => `
+      <div class="stat">
+        <span>${nomesStats[s.stat.name] || s.stat.name}</span>
+        <strong>${s.base_stat}</strong>
+        <meter min="0" max="255" value="${s.base_stat}"></meter>
+      </div>`).join('');
+
+    resultado.innerHTML = `
+      ${imagem ? `<img src="${imagem}" alt="${p.name}">` : ''}
+      <h2>${p.name} #${p.id}</h2>
+      <p class="centro">Tipo: ${tipos}</p>
+      <p class="centro">Altura: ${p.height / 10} m | Peso: ${p.weight / 10} kg</p>
+      <p>Habilidades: ${habilidades}</p>
+      ${stats}`;
+  }
+
+  form.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const nome = input.value.trim().toLowerCase();
+    if (!nome) return;
+
+    botao.disabled = true;
+    status.textContent = 'Buscando...';
+    resultado.innerHTML = '';
 
     try {
-        // fetch() faz a requisição HTTP para a API.
-        const resposta = await fetch(
-            `https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(nomePokemon)}`
-        );
-
-        if (!resposta.ok) {
-            if (resposta.status === 404) {
-                throw new Error("Pokémon não encontrado. Confira o nome ou número.");
-            }
-            throw new Error("Não foi possível consultar a API. Tente novamente.");
-        }
-
-        // Converte a resposta recebida para um objeto JavaScript.
-        const dados = await resposta.json();
-
-        exibirPokemon(dados);
-        message.textContent = "";
+      mostrarPokemon(await buscarPokemon(nome));
+      status.textContent = '';
     } catch (erro) {
-        message.textContent = erro.message;
-        pokemonCard.classList.add("hidden");
+      status.textContent = erro instanceof TypeError
+        ? 'Falha de conexão. Verifique sua internet.'
+        : erro.message;
     } finally {
-        searchButton.disabled = false;
+      botao.disabled = false;
     }
-}
-
-// Preenche a página com as informações recebidas da API.
-function exibirPokemon(pokemon) {
-    const imagem =
-        pokemon.sprites.other?.["official-artwork"]?.front_default ||
-        pokemon.sprites.front_default ||
-        "";
-
-    const pokemonImage = document.getElementById("pokemonImage");
-    pokemonImage.src = imagem;
-    pokemonImage.alt = `Imagem de ${pokemon.name}`;
-
-    document.getElementById("pokemonName").textContent = pokemon.name;
-    document.getElementById("pokemonId").textContent = `Nº ${pokemon.id}`;
-    document.getElementById("pokemonHeight").textContent = `${pokemon.height / 10} m`;
-    document.getElementById("pokemonWeight").textContent = `${pokemon.weight / 10} kg`;
-    document.getElementById("pokemonExperience").textContent =
-        pokemon.base_experience ?? "Não informado";
-
-    // Tipos.
-    const tipos = document.getElementById("pokemonTypes");
-    tipos.replaceChildren();
-
-    pokemon.types.forEach((item) => {
-        const span = document.createElement("span");
-        span.classList.add("tag");
-        span.textContent = item.type.name;
-        tipos.appendChild(span);
-    });
-
-    // Habilidades.
-    const habilidades = document.getElementById("pokemonAbilities");
-    habilidades.replaceChildren();
-
-    pokemon.abilities.forEach((item) => {
-        const span = document.createElement("span");
-        span.classList.add("tag", "ability");
-        span.textContent = item.ability.name;
-        habilidades.appendChild(span);
-    });
-
-    // Atributos.
-    const stats = document.getElementById("pokemonStats");
-    stats.replaceChildren();
-
-    pokemon.stats.forEach((item) => {
-        const valor = item.base_stat;
-        const porcentagem = Math.min((valor / 255) * 100, 100);
-
-        const stat = document.createElement("div");
-        stat.classList.add("stat");
-
-        const cabecalho = document.createElement("div");
-        cabecalho.classList.add("stat-header");
-
-        const nome = document.createElement("span");
-        nome.textContent = item.stat.name;
-
-        const valorElemento = document.createElement("span");
-        valorElemento.textContent = valor;
-
-        cabecalho.append(nome, valorElemento);
-
-        const barra = document.createElement("div");
-        barra.classList.add("stat-bar");
-
-        const preenchimento = document.createElement("div");
-        preenchimento.classList.add("stat-fill");
-        preenchimento.style.width = `${porcentagem}%`;
-
-        barra.appendChild(preenchimento);
-        stat.append(cabecalho, barra);
-        stats.appendChild(stat);
-    });
-
-    pokemonCard.classList.remove("hidden");
-}
-
-// Pesquisa pelo clique no botão.
-searchButton.addEventListener("click", buscarPokemon);
-
-// Também permite pesquisar pressionando Enter.
-pokemonInput.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") {
-        buscarPokemon();
-    }
-});
+  });

@@ -1,63 +1,22 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pokédex</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokédex</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="container">
-        <header>
-            <h1>Pokédex</h1>
-            <p>Descubra informações sobre seus Pokémon favoritos!</p>
-        </header>
+<main>
+  <h1>Pokédex</h1>
+  <form id="busca">
+    <input id="nome" placeholder="Nome ou número (ex: pikachu)" aria-label="Nome ou número do Pokémon" required>
+    <button>Buscar</button>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="resultado"></section>
+</main>
 
-        <section class="search-area">
-            <input
-                type="text"
-                id="pokemonInput"
-                placeholder="Digite o nome ou número do Pokémon..."
-                autocomplete="off"
-                aria-label="Nome ou número do Pokémon"
-            >
-            <button id="searchButton" type="button">Pesquisar</button>
-        </section>
-
-        <p id="message" role="status" aria-live="polite"></p>
-
-        <section id="pokemonCard" class="pokemon-card hidden" aria-live="polite">
-            <div class="pokemon-image">
-                <img id="pokemonImage" src="" alt="Imagem do Pokémon">
-            </div>
-
-            <h2 id="pokemonName"></h2>
-            <p id="pokemonId"></p>
-
-            <div class="info">
-                <p><strong>Altura:</strong> <span id="pokemonHeight"></span></p>
-                <p><strong>Peso:</strong> <span id="pokemonWeight"></span></p>
-                <p><strong>Experiência base:</strong> <span id="pokemonExperience"></span></p>
-            </div>
-
-            <div class="details">
-                <h3>Tipos</h3>
-                <div id="pokemonTypes" class="tags"></div>
-
-                <h3>Habilidades</h3>
-                <div id="pokemonAbilities" class="tags"></div>
-            </div>
-
-            <div class="stats">
-                <h3>Atributos</h3>
-                <div id="pokemonStats"></div>
-            </div>
-        </section>
-
-        <footer>
-            <p>Dados fornecidos pela PokéAPI</p>
-        </footer>
-    </main>
+<script src="script.js"></script>
 </body>
 </html>
